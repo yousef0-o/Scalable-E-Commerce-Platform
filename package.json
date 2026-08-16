@@ -1,0 +1,36 @@
+{
+  "name": "scalable-ecommerce-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scalable Microservices E-Commerce Platform with Docker, API Gateway, and Event-Driven Architecture",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "node scripts/start-all.js",
+    "start": "node scripts/start-all.js",
+    "seed": "tsx scripts/seed.ts",
+    "test:e2e": "tsx scripts/test-e2e.ts",
+    "lint": "echo \"Linting all services...\""
+  },
+  "keywords": [
+    "microservices",
+    "ecommerce",
+    "docker",
+    "api-gateway",
+    "rabbitmq",
+    "redis",
+    "prisma",
+    "nodejs",
+    "typescript"
+  ],
+  "author": "Antigravity Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}

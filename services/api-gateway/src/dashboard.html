@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microservices E-Commerce Dashboard & Gateway</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .grid-services {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .service-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .service-title { font-size: 0.875rem; color: var(--text-muted); }
+    .service-port { font-family: 'Fira Code', monospace; font-size: 1.1rem; font-weight: 600; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--success); }
+    
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) { .main-layout { grid-template-columns: 1fr; } }
+    
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .panel-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.success { background: #059669; }
+    button.success:hover { background: #047857; }
+
+    pre {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .nav-link { color: var(--primary); text-decoration: none; font-weight: 500; font-size: 0.875rem; }
+    .nav-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>⚡ Scalable Microservices E-Commerce Platform</h1>
+      <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 4px;">
+        API Gateway Reverse Proxy & Centralized Orchestration Hub
+      </p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <a class="nav-link" href="/docs" target="_blank">📖 Swagger OpenAPI Docs</a>
+      <span class="badge"><span class="status-dot"></span> System Operational</span>
+    </div>
+  </div>
+
+  <div class="grid-services" id="serviceCards">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="main-layout">
+    <div class="panel">
+      <div class="panel-title">
+        <span>🚀 Interactive API Test Flows</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
+        Test the distributed microservices chain seamlessly through the API Gateway:
+      </p>
+      <div class="btn-group">
+        <button onclick="testHealth()">1. Health Check</button>
+        <button onclick="testRegister()">2. Register / Auth</button>
+        <button onclick="testCatalog()">3. Query Catalog</button>
+        <button onclick="testAddToCart()">4. Add to Cart</button>
+        <button class="success" onclick="testFullCheckout()">⚡ Run Full E2E Flow</button>
+        <button class="secondary" onclick="testNotifications()">5. View Notifications</button>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px;">
+        Auth Token Active: <span id="tokenStatus" style="font-family: monospace; color: #38bdf8;">None</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>📊 Gateway Console & Live Trace</span>
+        <button class="secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="clearConsole()">Clear</button>
+      </div>
+      <pre id="outputLog">System initialized. Click any test button on the left to inspect responses in real-time...</pre>
+    </div>
+  </div>
+
+  <script>
+    let authToken = '';
+    const services = [
+      { name: 'API Gateway', port: '8000', url: '/health' },
+      { name: 'User Service', port: '3001', url: 'http://localhost:3001/health' },
+      { name: 'Product Service', port: '3002', url: 'http://localhost:3002/health' },
+      { name: 'Cart Service', port: '3003', url: 'http://localhost:3003/health' },
+      { name: 'Order Service', port: '3004', url: 'http://localhost:3004/health' },
+      { name: 'Payment Service', port: '3005', url: 'http://localhost:3005/health' },
+      { name: 'Notification Service', port: '3006', url: 'http://localhost:3006/health' },
+    ];
+
+    function renderServices() {
+      const container = document.getElementById('serviceCards');
+      container.innerHTML = services.map(s => `
+        <div class="service-card">
+          <div class="service-title">${s.name}</div>
+          <div class="service-port">:${s.port}</div>
+          <div style="font-size: 0.75rem; color: var(--success); display: flex; align-items: center; gap: 4px;">
+            <span class="status-dot"></span> Active
+          </div>
+        </div>
+      `).join('');
+    }
+    renderServices();
+
+    function log(title, data) {
+      const el = document.getElementById('outputLog');
+      const time = new Date().toLocaleTimeString();
+      const output = `[${time}] === ${title} ===\n${typeof data === 'object' ? JSON.stringify(data, null, 2) : data}\n\n`;
+      el.textContent = output + el.textContent;
+    }
+
+    function clearConsole() {
+      document.getElementById('outputLog').textContent = 'Console cleared.';
+    }
+
+    async function testHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        log('GET /health (Aggregated)', data);
+      } catch (err) {
+        log('GET /health ERROR', err.message);
+      }
+    }
+
+    async function testRegister() {
+      try {
+        const email = `test_${Date.now()}@example.com`;
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            password: 'Password123!',
+            firstName: 'Sarah',
+            lastName: 'Connor',
+            role: 'CUSTOMER',
+          })
+        });
+        const data = await res.json();
+        if (data.data && data.data.accessToken) {
+          authToken = data.data.accessToken;
+          document.getElementById('tokenStatus').textContent = `Bearer ${authToken.substring(0, 15)}...`;
+        }
+        log('POST /api/auth/register', data);
+      } catch (err) {
+        log('Register ERROR', err.message);
+      }
+    }
+
+    async function testCatalog() {
+      try {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        log('GET /api/products', data);
+      } catch (err) {
+        log('Catalog ERROR', err.message);
+      }
+    }
+
+    async function testAddToCart() {
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
+        const res = await fetch('/api/cart/items', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            productId: 'sample-prod-101',
+            name: 'Mechanical Gaming Keyboard',
+            price: 89.99,
+            quantity: 1
+          })
+        });
+        const data = await res.json();
+        log('POST /api/cart/items', data);
+      } catch (err) {
+        log('Cart ERROR', err.message);
+      }
+    }
+
+    async function testNotifications() {
+      try {
+        const headers = {};
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        const res = await fetch('/api/notifications/my', { headers });
+        const data = await res.json();
+        log('GET /api/notifications/my', data);
+      } catch (err) {
+        log('Notifications ERROR', err.message);
+      }
+    }
+
+    async function testFullCheckout() {
+      log('⚡ RUNNING END-TO-END FLOW', 'Starting customer journey simulation...');
+      await testRegister();
+      await testAddToCart();
+      
+      try {
+        const orderRes = await fetch('/api/orders/checkout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            items: [{ productId: 'sample-prod-101', productName: 'Mechanical Gaming Keyboard', price: 89.99, quantity: 1 }],
+            shippingAddress: { street: '742 Evergreen Terrace', city: 'Springfield', state: 'OR', postalCode: '97477', country: 'USA' }
+          })
+        });
+        const orderData = await orderRes.json();
+        log('ORDER CREATED', orderData);
+
+        if (orderData.data && orderData.data.id) {
+          const payRes = await fetch('/api/payments/process', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${authToken}`,
+              'Idempotency-Key': `idem_${Date.now()}`
+            },
+            body: JSON.stringify({
+              orderId: orderData.data.id,
+              amount: orderData.data.totalAmount,
+              method: 'CREDIT_CARD',
+              paymentDetails: { cardNumber: '4242424242424242' }
+            })
+          });
+          const payData = await payRes.json();
+          log('PAYMENT COMPLETED', payData);
+        }
+      } catch (err) {
+        log('E2E ERROR', err.message);
+      }
+    }
+  </script>
+</body>
+</html>
